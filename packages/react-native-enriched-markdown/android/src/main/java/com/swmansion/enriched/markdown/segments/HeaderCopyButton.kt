@@ -22,8 +22,12 @@ import kotlin.math.roundToInt
 internal class HeaderCopyButton(
   context: Context,
   style: CodeBlockStyle,
-  private val label: () -> CharSequence,
+  label: () -> CharSequence,
 ) : AppCompatImageButton(context) {
+  // Nullable because some Android builds, such as Samsung One UI, read the content
+  // description from inside the ImageButton constructor, before this is assigned.
+  private val label: (() -> CharSequence)? = label
+
   /** Height of the band, and the side of the button's square hit box. */
   val bandHeight: Int = CodeBlockContainerView.headerHeight(style)
 
@@ -44,7 +48,7 @@ internal class HeaderCopyButton(
   }
 
   // Read live so a runtime label change reaches TalkBack without a push.
-  override fun getContentDescription(): CharSequence = label()
+  override fun getContentDescription(): CharSequence? = label?.invoke() ?: super.getContentDescription()
 
   fun measureInBand() {
     val spec = MeasureSpec.makeMeasureSpec(bandHeight, MeasureSpec.EXACTLY)
